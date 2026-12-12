@@ -7,7 +7,7 @@ import { Shell } from "../components/Shell";
 import { Loading } from "../components/Loading";
 import { ErrorState } from "../components/ErrorState";
 import { Status } from "../components/Status";
-import { list, unwrap } from "../utils/helpers";
+import { list, roleLabel, unwrap } from "../utils/helpers";
 
 export function Admin() {
   const client = useQueryClient();
@@ -87,7 +87,7 @@ export function Admin() {
                 </div>
                 <div>
                   <b>{u.name || u.phone || u.email || u.id}</b>
-                  <small>{u.role || "User"}</small>
+                  <small>{roleLabel(u)}</small>
                 </div>
                 <Status value={u.status} />
                 {u.status === "ACTIVE" && (

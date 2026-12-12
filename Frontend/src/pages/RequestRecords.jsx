@@ -7,14 +7,29 @@ import { hospitalsApi } from "../services/api/hospitals.api";
 import { requestsApi } from "../services/api/requests.api";
 import { Status } from "../components/Status";
 
-function RecordCard({ title, detail, status, children }) {
+function requestTime(ticket) {
+  const value = ticket.createdAt || ticket.requestedAt || ticket.updatedAt;
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toLocaleString([], { dateStyle: "medium", timeStyle: "short" });
+}
+
+function rejectionReason(ticket) {
+  return ticket.rejectionReason || ticket.rejectReason || ticket.declineReason;
+}
+
+function RecordCard({ title, detail, status, timestamp, rejection, children }) {
   return (
     <article className="record-card">
       <header>
-        <b>{title}</b>
+        <div className="record-card-heading">
+          <b>{title}</b>
+          {timestamp && <small className="record-card-time">{timestamp}</small>}
+        </div>
         <Status value={status} />
       </header>
       <p>{detail}</p>
+      {status === "REJECTED" && rejection && <p className="rejection-reason">Reason: {rejection}</p>}
       {children}
     </article>
   );
@@ -107,7 +122,9 @@ export function RequestRecords({ mode, hospitalTickets = [], bloodRequests = [],
             key={ticket.id}
             title={hospitalActs ? ticket.requesterName || "Patient" : ticket.hospitalName || "Hospital"}
             status={ticket.status}
-            detail={`${ticket.resourceType === "ICU" ? "ICU" : "General ward"} · ${ticket.quantity} ${ticket.unit}${ticket.note ? ` · ${ticket.note}` : ""}`}
+            timestamp={requestTime(ticket)}
+            rejection={rejectionReason(ticket)}
+            detail={`${ticket.resourceType === "ICU" ? "ICU bed" : "General ward bed"} · ${ticket.quantity} ${ticket.unit}${ticket.urgency ? ` · ${ticket.urgency} urgency` : ""}${ticket.note ? ` · ${ticket.note}` : ""}`}
           >
             {hospitalActs && ticket.status === "PENDING" && (
               <div className="card-actions">
@@ -144,7 +161,9 @@ export function RequestRecords({ mode, hospitalTickets = [], bloodRequests = [],
             key={ticket.id}
             title={hospitalActs ? ticket.requesterName || "Patient" : ticket.hospitalName || "Hospital"}
             status={ticket.status}
-            detail={`${ticket.quantity} ${ticket.unit}${ticket.note ? ` · ${ticket.note}` : ""}`}
+            timestamp={requestTime(ticket)}
+            rejection={rejectionReason(ticket)}
+            detail={`Oxygen · ${ticket.quantity} ${ticket.unit}${ticket.urgency ? ` · ${ticket.urgency} urgency` : ""}${ticket.note ? ` · ${ticket.note}` : ""}`}
           >
             {hospitalActs && ticket.status === "PENDING" && (
               <div className="card-actions">
@@ -181,6 +200,8 @@ export function RequestRecords({ mode, hospitalTickets = [], bloodRequests = [],
             key={request.id}
             title={request.bloodGroup ? `Blood group ${request.bloodGroup}` : "Blood request"}
             status={request.status}
+            timestamp={requestTime(request)}
+            rejection={rejectionReason(request)}
             detail={`${request.quantity || "—"} ${request.unit || "UNIT"} · ${request.urgency || "Request"}${request.address ? ` · ${request.address}` : ""}`}
           >
             {!hospitalActs && (

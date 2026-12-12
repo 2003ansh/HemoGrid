@@ -10,6 +10,16 @@ export const list = (data) => {
 
 export const roleOf = (u) => u?.role || "USER";
 
+const ROLE_LABELS = {
+  USER: "User",
+  DONOR: "Donor",
+  PROVIDER: "Hospital",
+  ADMIN: "Admin",
+  SUPER_ADMIN: "Super admin",
+};
+
+export const roleLabel = (u) => ROLE_LABELS[roleOf(u)] || "User";
+
 export const resourceIcons = { BLOOD: Droplets, OXYGEN: Wind, ICU: Building2, DEFAULT: Activity };
 
 export const BLOOD_GROUPS = ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"];

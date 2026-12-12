@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from "react-router-dom";
 import {
   Activity,
   AlertTriangle,
+  Bell,
   Building2,
   ClipboardPlus,
   Droplets,
@@ -11,7 +12,7 @@ import {
 } from "lucide-react";
 import { logout } from "../services/api/auth.api";
 import { useAuthStore } from "../store/authStore";
-import { roleOf } from "../utils/helpers";
+import { roleLabel, roleOf } from "../utils/helpers";
 
 export function Shell({ children }) {
   const user = useAuthStore((s) => s.user);
@@ -19,6 +20,7 @@ export function Shell({ children }) {
   const clear = useAuthStore((s) => s.clear);
   const navigate = useNavigate();
   const role = roleOf(user);
+  const displayRole = roleLabel(user);
 
   const signOut = async () => {
     try {
@@ -30,17 +32,26 @@ export function Shell({ children }) {
     navigate("/login");
   };
 
-  const links = [
-    { to: "/dashboard", label: "Dashboard", icon: Activity },
-    { to: "/hospitals", label: "Hospitals", icon: Building2 },
-    { to: "/requests/new", label: "Blood", icon: ClipboardPlus },
-    { to: "/requests", label: "Requests", icon: AlertTriangle },
-    { to: "/profile", label: "Profile", icon: UserRound },
-  ];
-  if (role === "USER" || role === "PROVIDER") {
+  const isHospital = role === "PROVIDER";
+  const links = isHospital
+    ? [
+        { to: "/dashboard", label: "Dashboard", icon: Activity },
+        { to: "/requests", label: "Requests", icon: AlertTriangle },
+        { to: "/hospital-desk", label: "Hospital desk", icon: Building2 },
+        { to: "/provider", label: "Provider center", icon: Building2 },
+        { to: "/profile", label: "Profile", icon: UserRound },
+      ]
+    : [
+        { to: "/dashboard", label: "Dashboard", icon: Activity },
+        { to: "/hospitals", label: "Hospitals", icon: Building2 },
+        { to: "/requests/new", label: "Blood", icon: ClipboardPlus },
+        { to: "/requests", label: "Requests", icon: AlertTriangle },
+        { to: "/profile", label: "Profile", icon: UserRound },
+      ];
+  if (!isHospital && role === "USER") {
     links.splice(1, 0, { to: "/hospital-desk", label: "Hospital desk", icon: Building2 });
   }
-  if (role === "USER" || role === "PROVIDER") {
+  if (!isHospital && role === "USER") {
     links.push({ to: "/provider", label: "Provider center", icon: Building2 });
   }
   if (["ADMIN", "SUPER_ADMIN"].includes(role)) {
@@ -63,7 +74,7 @@ export function Shell({ children }) {
         </nav>
         <div className="account">
           <b>{user?.name || user?.phone || "Account"}</b>
-          <small>{role}</small>
+          <small>{displayRole}</small>
           <button className="link" onClick={signOut}>
             <LogOut size={16} /> Sign out
           </button>
@@ -74,14 +85,26 @@ export function Shell({ children }) {
           <Droplets size={20} />
           <span>HemoGrid</span>
         </div>
-        <span className="mobile-title">Emergency support</span>
-        <NavLink className="mobile-profile" to="/profile" aria-label="Profile">
-          <UserRound size={20} />
-        </NavLink>
+        <span className="mobile-title">{isHospital ? "Hospital portal" : "Emergency support"}</span>
+        <div className="mobile-actions">
+          <button className="mobile-notification" type="button" aria-label="Notifications">
+            <Bell size={19} />
+          </button>
+          <NavLink className="mobile-profile" to="/profile" aria-label="Profile">
+            <UserRound size={20} />
+          </NavLink>
+        </div>
       </header>
       <main className="content">{children}</main>
-      <nav className="mobile-nav" aria-label="Mobile navigation">
-        {links
+      <nav className={`mobile-nav${isHospital ? " hospital-mobile-nav" : ""}`} aria-label="Mobile navigation">
+        {isHospital ? (
+          <>
+            <NavLink to="/dashboard" end aria-label="Home"><Activity size={19} /><span>Home</span></NavLink>
+            <NavLink to="/requests" aria-label="Requests"><AlertTriangle size={19} /><span>Requests</span></NavLink>
+            <NavLink to="/hospital-desk" aria-label="Inventory"><Building2 size={19} /><span>Inventory</span></NavLink>
+            <NavLink to="/profile" aria-label="Profile"><UserRound size={19} /><span>Profile</span></NavLink>
+          </>
+        ) : links
           .filter((link) => link.to !== "/profile")
           .slice(0, 5)
           .map(({ to, label, icon: Icon }) => (

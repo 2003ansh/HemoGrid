@@ -232,7 +232,7 @@ export function HospitalDesk({ collapsible = false }) {
       </DeskBlock>
       <DeskBlock
         collapsible={collapsible}
-        title="Requests for this hospital"
+        title="Requests for your hospital"
         description="Patients who asked this hospital for an ICU bed, a general ward bed, or oxygen. Accept reduces the published count. Reject leaves it unchanged."
       >
         {incoming.isLoading ? <p>Loading…</p> : incoming.error ? <p>{errorMessage(incoming.error)}</p> : itemsOf(incoming.data).length === 0 ? <p>No requests yet.</p> : (

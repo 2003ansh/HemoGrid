@@ -51,7 +51,7 @@ export function Requests() {
       <div className="heading">
         <div>
           <p className="eyebrow">{isHospital ? "HOSPITAL REQUESTS" : "YOUR REQUESTS"}</p>
-          <h1>{isHospital ? "Requests for this hospital" : "Request records"}</h1>
+          <h1>{isHospital ? "Requests for your hospital" : "Request records"}</h1>
           <p>
             {isHospital
               ? "Accept or decline a request. Completed frees the bed and adds it back to the available beds."
