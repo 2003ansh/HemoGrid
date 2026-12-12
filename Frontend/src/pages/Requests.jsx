@@ -52,11 +52,11 @@ export function Requests() {
         <div>
           <p className="eyebrow">{isHospital ? "HOSPITAL REQUESTS" : "YOUR REQUESTS"}</p>
           <h1>{isHospital ? "Requests for your hospital" : "Request records"}</h1>
-          <p>
+          {/* <p>
             {isHospital
               ? "Accept or decline a request. Completed frees the bed and adds it back to the available beds."
               : "Each card is one request. Beds, oxygen, and blood stay in separate tabs."}
-          </p>
+          </p> */}
         </div>
         {!isHospital && (
           <NavLink className="button" to="/requests/new">

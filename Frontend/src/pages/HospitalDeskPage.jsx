@@ -126,7 +126,7 @@ export function HospitalDeskPage() {
         <div>
           <p className="eyebrow">HOSPITAL DESK</p>
           <h1>{hospital.name}</h1>
-          <p>Update the beds and oxygen patients see, and accept or reject requests for your hospital.</p>
+          <p>Update the beds and oxygen patients see.</p>
         </div>
       </div>
       <HospitalDesk />

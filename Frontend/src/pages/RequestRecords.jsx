@@ -113,9 +113,9 @@ export function RequestRecords({ mode, hospitalTickets = [], bloodRequests = [],
         {
           id: "beds",
           label: "Beds",
-          description: hospitalActs
-            ? "Requests sent to this hospital. Accept holds a bed. Completed frees that bed and adds it back to the available beds."
-            : "ICU and general ward beds you requested from a hospital.",
+          // description: hospitalActs
+          //   ? "Requests sent to this hospital. Accept holds a bed. Completed frees that bed and adds it back to the available beds."
+          //   : "ICU and general ward beds you requested from a hospital.",
           items: beds,
           render: (ticket) => (
           <RecordCard
@@ -152,9 +152,9 @@ export function RequestRecords({ mode, hospitalTickets = [], bloodRequests = [],
         {
           id: "oxygen",
           label: "Oxygen",
-          description: hospitalActs
-            ? "Oxygen requests sent to this hospital. Accept reduces the published oxygen count."
-            : "Oxygen you requested from a hospital.",
+          // description: hospitalActs
+          //   ? "Oxygen requests sent to this hospital. Accept reduces the published oxygen count."
+          //   : "Oxygen you requested from a hospital.",
           items: oxygen,
           render: (ticket) => (
           <RecordCard
@@ -191,9 +191,9 @@ export function RequestRecords({ mode, hospitalTickets = [], bloodRequests = [],
         {
           id: "blood",
           label: "Blood",
-          description: hospitalActs
-            ? "Open blood requests near this provider. Choose a blood resource, then accept or decline."
-            : "Blood requests you created. Open a card to see its current status.",
+          // description: hospitalActs
+          //   ? "Open blood requests near this provider. Choose a blood resource, then accept or decline."
+          //   : "Blood requests you created. Open a card to see its current status.",
           items: blood,
           render: (request) => (
           <RecordCard

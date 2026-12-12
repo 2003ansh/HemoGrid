@@ -295,14 +295,18 @@ button:disabled {
 
 .record-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 14px
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
+    gap: 14px;
+    align-items: start
 }
 
 .record-card {
     display: grid;
     gap: 10px;
     align-content: start;
+    min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
     padding: 16px;
     border: 1px solid #e4ddff;
     border-radius: 16px;
@@ -314,7 +318,8 @@ button:disabled {
     display: flex;
     justify-content: space-between;
     gap: 10px;
-    align-items: flex-start
+    align-items: flex-start;
+    min-width: 0
 }
 
 .record-card b {
@@ -325,23 +330,49 @@ button:disabled {
     margin: 0;
     color: #64748b;
     line-height: 1.45;
-    font-size: 14px
+    font-size: 14px;
+    overflow-wrap: anywhere
 }
 
 .card-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    width: 100%;
+    min-width: 0
+}
+
+.card-actions > * {
+    min-width: 0;
+    max-width: 100%
+}
+
+.card-actions button,
+.card-actions .button {
+    width: 100%;
+    justify-content: center
 }
 
 .card-actions select,
 .card-actions input {
+    width: 100%;
     min-width: 0;
-    flex: 1 1 120px;
     padding: 8px 10px;
     border: 1px solid #ddd6fe;
     border-radius: 10px;
-    font: inherit
+    font: inherit;
+    box-sizing: border-box
+}
+
+/* Blood respond form: stack controls so Update never spills out of the card. */
+form.card-actions {
+    grid-template-columns: 1fr
+}
+
+form.card-actions select,
+form.card-actions input,
+form.card-actions button {
+    width: 100%
 }
 
 .collapsible summary {
@@ -2354,3 +2385,4 @@ button:disabled {
         padding: 18px 16px calc(88px + env(safe-area-inset-bottom))
     }
 }
+.provider-shortcuts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:18px}.provider-shortcut{display:flex;align-items:flex-start;gap:12px;padding:14px 16px;border:1px solid #e8e3ef;border-radius:14px;background:#fff;text-decoration:none;color:inherit;box-shadow:0 6px 16px #2410440a;transition:border-color .15s ease,transform .15s ease}.provider-shortcut:hover{border-color:#c4b5fd;transform:translateY(-1px)}.provider-shortcut.static{box-shadow:none;background:#fcfbfd}.provider-shortcut svg{flex:0 0 auto;margin-top:2px;color:#6d28d9}.provider-shortcut b{display:block;color:#241044;font-size:14px}.provider-shortcut small{display:block;margin-top:3px;color:#667085;font-size:12px;line-height:1.35}

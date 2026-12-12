@@ -5,7 +5,6 @@ import { toast } from "sonner";
 import { errorMessage } from "../services/api/client";
 import { hospitalsApi } from "../services/api/hospitals.api";
 import { Shell } from "../components/Shell";
-import { Status } from "../components/Status";
 import { unwrap } from "../utils/helpers";
 
 const itemsOf = (data) => unwrap(data)?.items || [];
@@ -173,7 +172,6 @@ function DeskBlock({ title, description, collapsible, children }) {
 export function HospitalDesk({ collapsible = false }) {
   const client = useQueryClient();
   const current = useQuery({ queryKey: ["my-facility"], queryFn: hospitalsApi.mine, retry: false });
-  const incoming = useQuery({ queryKey: ["hospital-incoming"], queryFn: hospitalsApi.incoming });
   const facility = unwrap(current.data);
   const publish = useMutation({
     mutationFn: hospitalsApi.publish,
@@ -184,77 +182,67 @@ export function HospitalDesk({ collapsible = false }) {
     },
     onError: (error) => toast.error(errorMessage(error)),
   });
-  const decide = useMutation({
-    mutationFn: ({ id, decision }) => hospitalsApi.decide(id, { decision }),
-    onSuccess: () => {
-      client.invalidateQueries({ queryKey: ["hospital-incoming"] });
-      client.invalidateQueries({ queryKey: ["my-facility"] });
-      client.invalidateQueries({ queryKey: ["hospital-availability"] });
-      toast.success("Decision saved.");
-    },
-    onError: (error) => toast.error(errorMessage(error)),
-  });
   const missing = current.error?.response?.status === 404;
   return (
-    <>
-      <DeskBlock
-        collapsible={collapsible}
-        title="Hospital availability"
-        description="Update the ICU beds, general ward beds, and oxygen counts patients see for this hospital. Saving replaces the previous counts."
+    <DeskBlock
+      collapsible={collapsible}
+      title="Hospital availability"
+      description="Update the ICU beds, general ward beds, and oxygen counts."
+    >
+      <form
+        key={facility?.updatedAt || "new"}
+        className="form"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const form = new FormData(event.currentTarget);
+          publish.mutate({
+            icuAvailable: Number(form.get("icuAvailable")),
+            icuTotal: Number(form.get("icuTotal")),
+            wardAvailable: Number(form.get("wardAvailable")),
+            wardTotal: Number(form.get("wardTotal")),
+            oxygenCylinders: Number(form.get("oxygenCylinders")),
+            oxygenLiters: Number(form.get("oxygenLiters")),
+          });
+        }}
       >
-        <form
-          key={facility?.updatedAt || "new"}
-          className="form"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const form = new FormData(event.currentTarget);
-            publish.mutate({
-              icuAvailable: Number(form.get("icuAvailable")),
-              icuTotal: Number(form.get("icuTotal")),
-              wardAvailable: Number(form.get("wardAvailable")),
-              wardTotal: Number(form.get("wardTotal")),
-              oxygenCylinders: Number(form.get("oxygenCylinders")),
-              oxygenLiters: Number(form.get("oxygenLiters")),
-            });
-          }}
-        >
-          <div className="grid2">
-            <label>ICU available<input name="icuAvailable" type="number" min="0" required defaultValue={facility?.icu.availableBeds ?? 0} /></label>
-            <label>ICU total<input name="icuTotal" type="number" min="0" required defaultValue={facility?.icu.totalBeds ?? 0} /></label>
-            <label>General ward available<input name="wardAvailable" type="number" min="0" required defaultValue={facility?.generalWard.availableBeds ?? 0} /></label>
-            <label>General ward total<input name="wardTotal" type="number" min="0" required defaultValue={facility?.generalWard.totalBeds ?? 0} /></label>
-            <label>Oxygen cylinders<input name="oxygenCylinders" type="number" min="0" required defaultValue={facility?.oxygen.cylinders ?? 0} /></label>
-            <label>Oxygen liters<input name="oxygenLiters" type="number" min="0" required defaultValue={facility?.oxygen.liters ?? 0} /></label>
-          </div>
-          {current.isLoading ? <p>Loading current counts…</p> : current.error && !missing ? <p>{errorMessage(current.error)}</p> : null}
-          <button disabled={publish.isPending} type="submit">{publish.isPending ? "Saving…" : "Update beds and oxygen"}</button>
-        </form>
-      </DeskBlock>
-      <DeskBlock
-        collapsible={collapsible}
-        title="Requests for your hospital"
-        description="Patients who asked this hospital for an ICU bed, a general ward bed, or oxygen. Accept reduces the published count. Reject leaves it unchanged."
-      >
-        {incoming.isLoading ? <p>Loading…</p> : incoming.error ? <p>{errorMessage(incoming.error)}</p> : itemsOf(incoming.data).length === 0 ? <p>No requests yet.</p> : (
-          <div className="request-list">
-            {itemsOf(incoming.data).map((ticket) => (
-              <div className="request-row" key={ticket.id}>
-                <div>
-                  <b>{ticket.requesterName || "Patient"}</b>
-                  <small>{ticket.resourceType.replaceAll("_", " ")} · {ticket.quantity} {ticket.unit}{ticket.note ? ` · ${ticket.note}` : ""}</small>
-                </div>
-                <Status value={ticket.status} />
-                {ticket.status === "PENDING" && (
-                  <>
-                    <button type="button" disabled={decide.isPending} onClick={() => decide.mutate({ id: ticket.id, decision: "ACCEPT" })}>Accept</button>
-                    <button type="button" className="danger" disabled={decide.isPending} onClick={() => decide.mutate({ id: ticket.id, decision: "REJECT" })}>Reject</button>
-                  </>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
-      </DeskBlock>
-    </>
+        <div className="grid2">
+          <label>
+            ICU available
+            <input name="icuAvailable" type="number" min="0" required defaultValue={facility?.icu.availableBeds ?? 0} />
+          </label>
+          <label>
+            ICU total
+            <input name="icuTotal" type="number" min="0" required defaultValue={facility?.icu.totalBeds ?? 0} />
+          </label>
+          <label>
+            General ward available
+            <input
+              name="wardAvailable"
+              type="number"
+              min="0"
+              required
+              defaultValue={facility?.generalWard.availableBeds ?? 0}
+            />
+          </label>
+          <label>
+            General ward total
+            <input name="wardTotal" type="number" min="0" required defaultValue={facility?.generalWard.totalBeds ?? 0} />
+          </label>
+          <label>
+            Oxygen cylinders
+            <input name="oxygenCylinders" type="number" min="0" required defaultValue={facility?.oxygen.cylinders ?? 0} />
+          </label>
+          <label>
+            Oxygen liters
+            <input name="oxygenLiters" type="number" min="0" required defaultValue={facility?.oxygen.liters ?? 0} />
+          </label>
+        </div>
+        {current.isLoading ? <p>Loading current counts…</p> : null}
+        {current.error && !missing ? <p>{errorMessage(current.error)}</p> : null}
+        <button disabled={publish.isPending} type="submit">
+          {publish.isPending ? "Saving…" : "Update beds and oxygen"}
+        </button>
+      </form>
+    </DeskBlock>
   );
 }

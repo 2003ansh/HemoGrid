@@ -1,21 +1,24 @@
 import React from "react";
+import { NavLink } from "react-router-dom";
 import { useMutation, useQuery } from "@tanstack/react-query";
+import { Building2, ClipboardList, Package } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "../services/api/client";
 import { profileApi } from "../services/api/profile.api";
-import { requestsApi } from "../services/api/requests.api";
 import { useAuthStore } from "../store/authStore";
 import { Shell } from "../components/Shell";
 import { Loading } from "../components/Loading";
 import { ErrorState } from "../components/ErrorState";
 import { Status } from "../components/Status";
-import { Collapsible } from "../components/Collapsible";
 import { LocationFields } from "../components/LocationFields";
 import { Inventory } from "../components/Inventory";
-import { ProviderInbox } from "../components/ProviderInbox";
-import { ProviderRequestRecords } from "../components/ProviderRequestRecords";
-import { HospitalDesk } from "./Hospitals";
-import { coordsFrom, fillMyLocation, list, roleOf, unwrap } from "../utils/helpers";
+import { coordsFrom, fillMyLocation, roleOf, unwrap } from "../utils/helpers";
+
+const CATEGORY_LABEL = {
+  HOSPITAL: "Hospital",
+  BLOOD_BANK: "Blood bank",
+  OXYGEN_SUPPLIER: "Oxygen supplier",
+};
 
 export function Provider() {
   const user = useAuthStore((s) => s.user);
@@ -44,16 +47,9 @@ export function Provider() {
     },
     onSuccess: () => {
       q.refetch();
-      toast.success("Provider profile saved.");
+      toast.success("Organization profile saved.");
     },
     onError: (e) => toast.error(errorMessage(e)),
-  });
-
-  const data = unwrap(q.data) || {};
-  const open = useQuery({
-    queryKey: ["open-requests"],
-    queryFn: () => requestsApi.open(),
-    enabled: data.verificationStatus === "VERIFIED",
   });
 
   if (q.isLoading) {
@@ -71,20 +67,61 @@ export function Provider() {
     );
   }
 
+  const data = unwrap(q.data) || {};
+  const isHospital = data.category === "HOSPITAL";
+
   return (
     <Shell>
       <div className="heading">
         <div>
-          <p className="eyebrow">PROVIDER CENTER</p>
-          <h1>Provider profile</h1>
+          <p className="eyebrow">ORGANIZATION</p>
+          <h1>{missing ? "Register as a provider" : data.name || "Organization profile"}</h1>
+          <p>
+            {missing
+              ? "Create the organization once."
+              : "Edit organization details and stock inventory here."}
+          </p>
         </div>
         {data.verificationStatus && <Status value={data.verificationStatus} />}
       </div>
-      <Collapsible
-        title="Organization profile"
-        description="Register this account as a hospital, blood bank, or oxygen supplier. Patients and matching use the name, address, and map location saved here."
-        defaultOpen={missing}
-      >
+
+      {!missing && (
+        <section className="provider-shortcuts" aria-label="Related pages">
+          {isHospital && (
+            <NavLink className="provider-shortcut" to="/hospital-desk">
+              <Building2 size={18} />
+              <span>
+                <b>Hospital desk</b>
+                <small>Publish beds and oxygen</small>
+              </span>
+            </NavLink>
+          )}
+          <NavLink className="provider-shortcut" to="/requests">
+            <ClipboardList size={18} />
+            <span>
+              <b>Requests</b>
+              <small>{isHospital ? "Accept, decline, and complete incoming tickets" : "Respond to nearby blood requests"}</small>
+            </span>
+          </NavLink>
+          {data.id && (
+            <div className="provider-shortcut static">
+              <Package size={18} />
+              <span>
+                <b>{CATEGORY_LABEL[data.category] || "Provider"}</b>
+                <small>{data.address || "Address not set"}</small>
+              </span>
+            </div>
+          )}
+        </section>
+      )}
+
+      <section className="panel">
+        <h2>{missing ? "Create organization" : "Organization details"}</h2>
+        <p>
+          {missing
+            ? "Choose hospital, blood bank, or oxygen supplier. Patients and matching use this name and location."
+            : "Update the public name, address, and map location for the organization."}
+        </p>
         <form
           ref={formRef}
           className="form"
@@ -124,41 +161,22 @@ export function Provider() {
           >
             Use my location
           </button>
-          <button disabled={mutation.isPending}>{mutation.isPending ? "Saving…" : "Save provider profile"}</button>
+          <button disabled={mutation.isPending}>
+            {mutation.isPending ? "Saving…" : missing ? "Create organization" : "Save changes"}
+          </button>
         </form>
-      </Collapsible>
+      </section>
+
       {data.id && (
-        <Collapsible
-          title="Resource inventory"
-          description="Record blood units, ICU beds, or oxygen stock held by this organization. These records are separate from the hospital availability counts patients browse."
-        >
+        <section className="panel">
+          <h2>Stock inventory</h2>
+          <p>
+            Blood units, ICU beds, or oxygen stock used for matching. Hospital bed/oxygen counts patients browse are
+            updated on Hospital desk.
+          </p>
           <Inventory provider={data} onChange={() => q.refetch()} />
-        </Collapsible>
+        </section>
       )}
-      {data.category === "HOSPITAL" && <HospitalDesk collapsible />}
-      {data.id && (
-        <Collapsible
-          title="Request records"
-          description="Cards for requests this organization can update. Beds, oxygen, and blood are separate."
-          defaultOpen
-        >
-          <ProviderRequestRecords provider={data} />
-        </Collapsible>
-      )}
-      <Collapsible
-        title="Open request inbox"
-        description="Nearby open blood requests this verified provider can accept or decline. Hospital bed and oxygen tickets are handled on Hospital desk, not here."
-      >
-        {data.verificationStatus !== "VERIFIED" ? (
-          <div className="state">Open requests are available after the provider profile is verified.</div>
-        ) : open.isLoading ? (
-          <Loading />
-        ) : open.error ? (
-          <ErrorState error={open.error} />
-        ) : (
-          <ProviderInbox items={list(open.data)} resources={data.resources || []} />
-        )}
-      </Collapsible>
     </Shell>
   );
 }

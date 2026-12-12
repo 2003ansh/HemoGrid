@@ -38,7 +38,7 @@ export function Shell({ children }) {
         { to: "/dashboard", label: "Dashboard", icon: Activity },
         { to: "/requests", label: "Requests", icon: AlertTriangle },
         { to: "/hospital-desk", label: "Hospital desk", icon: Building2 },
-        { to: "/provider", label: "Provider center", icon: Building2 },
+        { to: "/provider", label: "Organization", icon: Building2 },
         { to: "/profile", label: "Profile", icon: UserRound },
       ]
     : [
@@ -52,7 +52,7 @@ export function Shell({ children }) {
     links.splice(1, 0, { to: "/hospital-desk", label: "Hospital desk", icon: Building2 });
   }
   if (!isHospital && role === "USER") {
-    links.push({ to: "/provider", label: "Provider center", icon: Building2 });
+    links.push({ to: "/provider", label: "Organization", icon: Building2 });
   }
   if (["ADMIN", "SUPER_ADMIN"].includes(role)) {
     links.push({ to: "/admin", label: "Administration", icon: ShieldCheck });
