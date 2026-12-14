@@ -7,6 +7,7 @@ import {
   ClipboardPlus,
   Droplets,
   LogOut,
+  MapPinned,
   ShieldCheck,
   UserRound,
 } from "lucide-react";
@@ -43,6 +44,7 @@ export function Shell({ children }) {
       ]
     : [
         { to: "/dashboard", label: "Dashboard", icon: Activity },
+        { to: "/map", label: "Map", icon: MapPinned },
         { to: "/hospitals", label: "Hospitals", icon: Building2 },
         { to: "/requests/new", label: "Blood", icon: ClipboardPlus },
         { to: "/requests", label: "Requests", icon: AlertTriangle },

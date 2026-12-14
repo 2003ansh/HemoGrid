@@ -10,6 +10,7 @@ import { HospitalDeskPage } from "./pages/HospitalDeskPage";
 import { Profile } from "./pages/Profile";
 import { Provider } from "./pages/Provider";
 import { Admin } from "./pages/Admin";
+import { NearbyMap } from "./pages/NearbyMap";
 
 export default function App() {
   return (
@@ -21,6 +22,14 @@ export default function App() {
           element={
             <Protected>
               <Dashboard />
+            </Protected>
+          }
+        />
+        <Route
+          path="/map"
+          element={
+            <Protected>
+              <NearbyMap />
             </Protected>
           }
         />

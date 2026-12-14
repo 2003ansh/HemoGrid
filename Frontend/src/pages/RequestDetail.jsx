@@ -1,6 +1,7 @@
-import { useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
+import { MapPinned } from "lucide-react";
 import { errorMessage } from "../services/api/client";
 import { requestsApi } from "../services/api/requests.api";
 import { Shell } from "../components/Shell";
@@ -84,7 +85,14 @@ export function RequestDetail() {
         )}
       </section>
       {r.category === "BLOOD" && r.bloodGroup && (
-        <SameGroupMatches requestId={r.id} bloodGroup={r.bloodGroup} />
+        <>
+          <div className="heading-actions" style={{ marginBottom: 12 }}>
+            <Link className="button" to={`/map?requestId=${r.id}`}>
+              <MapPinned size={16} /> View matches on map
+            </Link>
+          </div>
+          <SameGroupMatches requestId={r.id} bloodGroup={r.bloodGroup} />
+        </>
       )}
       <section className="panel">
         <h2>Fulfillment</h2>

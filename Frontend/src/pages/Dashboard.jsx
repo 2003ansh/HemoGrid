@@ -9,6 +9,7 @@ import { Loading } from "../components/Loading";
 import { ErrorState } from "../components/ErrorState";
 import { RequestList } from "../components/RequestList";
 import { RequestRecords } from "./RequestRecords";
+import { HomeMap } from "../components/HomeMap";
 import { useAuthStore } from "../store/authStore";
 import { list, resourceIcons, roleOf, unwrap } from "../utils/helpers";
 
@@ -28,10 +29,11 @@ export function Dashboard() {
   const role = roleOf(user);
 
   if (role === "PROVIDER") return <ProviderDashboard user={user} />;
-  return <UserDashboard />;
+  // Donors use the same public-facing dashboard as users and need the nearby-care map too.
+  return <UserDashboard showMap={role === "USER" || role === "DONOR"} />;
 }
 
-function UserDashboard() {
+function UserDashboard({ showMap }) {
   const { data, isLoading, error } = useQuery({
     queryKey: ["requests"],
     queryFn: () => requestsApi.list(),
@@ -61,6 +63,7 @@ function UserDashboard() {
             <span>Request oxygen from a hospital</span>
           </NavLink>
         </section>
+        {showMap && <HomeMap />}
         <section className="panel dashboard-requests-panel">
           <div className="dashboard-panel-heading">
             <div>
