@@ -1,7 +1,7 @@
 import { useForm } from "react-hook-form";
 import { BLOOD_GROUPS, fillMyLocation } from "../utils/helpers";
 
-export function ProfileForm({ data, showDonor, submit, pending }) {
+export function ProfileForm({ data, showDonor, showLocation = true, submit, pending }) {
   const { register, handleSubmit, setValue } = useForm({
     defaultValues: {
       name: data.name || "",
@@ -43,32 +43,36 @@ export function ProfileForm({ data, showDonor, submit, pending }) {
           </select>
         </label>
       )}
-      <label>
-        Address
-        <input {...register("address")} />
-      </label>
-      <div className="grid2">
-        <label>
-          Longitude
-          <input type="number" step="any" {...register("longitude")} />
-        </label>
-        <label>
-          Latitude
-          <input type="number" step="any" {...register("latitude")} />
-        </label>
-      </div>
-      <button
-        type="button"
-        className="link"
-        onClick={() =>
-          fillMyLocation(({ longitude, latitude }) => {
-            setValue("longitude", longitude);
-            setValue("latitude", latitude);
-          })
-        }
-      >
-        Use my location
-      </button>
+      {showLocation && (
+        <>
+          <label>
+            Address
+            <input {...register("address")} />
+          </label>
+          <div className="grid2">
+            <label>
+              Longitude
+              <input type="number" step="any" {...register("longitude")} />
+            </label>
+            <label>
+              Latitude
+              <input type="number" step="any" {...register("latitude")} />
+            </label>
+          </div>
+          <button
+            type="button"
+            className="link"
+            onClick={() =>
+              fillMyLocation(({ longitude, latitude }) => {
+                setValue("longitude", longitude);
+                setValue("latitude", latitude);
+              })
+            }
+          >
+            Use my location
+          </button>
+        </>
+      )}
       {showDonor && (
         <label className="check">
           <input type="checkbox" {...register("available")} /> Available to respond to requests

@@ -56,12 +56,12 @@ export function NearbyMap() {
 
   useEffect(() => {
     if (!getMapsApiKey()) {
-      setMapReadyError("Set VITE_GOOGLE_MAPS_API_KEY (and preferably VITE_GOOGLE_MAP_ID) in Frontend/.env.");
+      setMapReadyError("The map is unavailable right now. Please try again shortly.");
       return;
     }
     loadGoogleMaps()
       .then(() => setMapReadyError(null))
-      .catch((error) => setMapReadyError(error.message || "Google Maps failed to load."));
+      .catch(() => setMapReadyError("The map is unavailable right now. Please try again shortly."));
   }, []);
 
   const hospitalsQuery = useQuery({
@@ -302,11 +302,8 @@ export function NearbyMap() {
 
         {mapReadyError && (
           <div className="panel map-setup-banner">
-            <b>Google Maps setup</b>
+            <b>Map unavailable</b>
             <p>{mapReadyError}</p>
-            <p className="map-hint">
-              Restrict the key by HTTP referrer. Advanced markers work best with a Map ID from Google Cloud.
-            </p>
           </div>
         )}
 
@@ -404,10 +401,7 @@ export function NearbyMap() {
                   <ResourceList items={resources} selectedId={selectedId} onSelect={setSelectedId} />
                 )}
                 {!requestId && filters.donors && (
-                  <p className="map-hint">
-                    Donor search needs an open blood request (select one in filters) until a standalone nearby
-                    donors API exists.
-                  </p>
+                  <p className="map-hint">Choose one of your active blood requests to see compatible donors nearby.</p>
                 )}
               </div>
             )}

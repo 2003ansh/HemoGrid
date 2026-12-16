@@ -131,7 +131,7 @@ export function Login() {
         <h1>{requested ? "Verify your sign-in" : "Emergency resources, connected"}</h1>
         <p>
           {requested
-            ? "Enter the code you requested. We do not display or store it."
+            ? "Enter the one-time code sent to your phone to continue."
             : "Sign in, or register as a user or a hospital."}
         </p>
         <form ref={formRef} onSubmit={submit}>
@@ -154,7 +154,7 @@ export function Login() {
               disabled={requested}
               placeholder="+9198XXXXXXXX"
               pattern="^\+[1-9]\d{7,14}$"
-              title="E.164 format, for example +919876543210"
+              title="Include your country code, for example +919876543210"
             />
           </label>
           {!requested && purpose === "REGISTER" && (
@@ -235,7 +235,7 @@ export function Login() {
             Use a different number
           </button>
         )}
-        <small>Use a phone number in E.164 format. The code is not shown here.</small>
+        <small>Enter your phone number with its country code, for example +91 98765 43210.</small>
       </section>
     </main>
   );

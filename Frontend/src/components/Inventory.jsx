@@ -1,14 +1,32 @@
 import { useMutation } from "@tanstack/react-query";
+import { BedDouble, Droplets, Wind } from "lucide-react";
 import { toast } from "sonner";
 import { errorMessage } from "../services/api/client";
 import { profileApi } from "../services/api/profile.api";
 import { BLOOD_GROUPS } from "../utils/helpers";
 
+function resourceLabel(resource) {
+  if (resource.type === "BLOOD") return `Blood · ${resource.bloodGroup || "—"}`;
+  if (resource.type === "OXYGEN") return `Oxygen · ${resource.unit || resource.supplyType || "—"}`;
+  return "ICU beds";
+}
+
+function resourceMeta(resource) {
+  if (resource.type === "BLOOD") return `${resource.availableUnits ?? 0} units`;
+  if (resource.type === "OXYGEN") {
+    return `${resource.availableQuantity ?? 0} ${String(resource.unit || "").toLowerCase() || "qty"}`;
+  }
+  return `${resource.availableBeds ?? 0} / ${resource.totalBeds ?? 0} beds`;
+}
+
 export function Inventory({ provider, onChange }) {
   const category = provider.category;
   const canBlood = category === "HOSPITAL" || category === "BLOOD_BANK";
   const canOxygen = category === "OXYGEN_SUPPLIER";
-  const canIcu = category === "HOSPITAL";
+
+  const bloodItems = (provider.resources || []).filter((item) => item.type === "BLOOD");
+  const oxygenItems = (provider.resources || []).filter((item) => item.type === "OXYGEN");
+  const visibleItems = [...(canBlood ? bloodItems : []), ...(canOxygen ? oxygenItems : [])];
 
   const add = useMutation({
     mutationFn: async ({ kind, body }) => {
@@ -37,58 +55,88 @@ export function Inventory({ provider, onChange }) {
   });
 
   return (
-    <>
-      <div className="request-list">
-        {(provider.resources || []).map((resource) => (
-          <form
-            className="request-row"
-            key={resource.id}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const form = new FormData(e.currentTarget);
-              const kind = resource.type.toLowerCase();
-              const body =
-                resource.type === "BLOOD"
-                  ? { availableUnits: Number(form.get("availableUnits")) }
-                  : resource.type === "OXYGEN"
-                    ? { availableQuantity: Number(form.get("availableQuantity")) }
-                    : { availableBeds: Number(form.get("availableBeds")), totalBeds: Number(form.get("totalBeds")) };
-              update.mutate({ kind, id: resource.id, body });
-            }}
-          >
-            <div>
-              <b>
-                {resource.type}
-                {resource.bloodGroup ? ` · ${resource.bloodGroup}` : ""}
-                {resource.unit ? ` · ${resource.unit}` : ""}
-              </b>
-            </div>
-            {resource.type === "BLOOD" && (
-              <input name="availableUnits" type="number" min="0" defaultValue={resource.availableUnits} required />
-            )}
-            {resource.type === "OXYGEN" && (
-              <input
-                name="availableQuantity"
-                type="number"
-                min="0"
-                step="any"
-                defaultValue={resource.availableQuantity}
-                required
-              />
-            )}
-            {resource.type === "ICU" && (
-              <>
-                <input name="availableBeds" type="number" min="0" defaultValue={resource.availableBeds} required />
-                <input name="totalBeds" type="number" min="0" defaultValue={resource.totalBeds} required />
-              </>
-            )}
-            <button type="submit">Update</button>
-          </form>
-        ))}
-      </div>
+    <div className="stock-inventory">
+      {visibleItems.length > 0 ? (
+        <div className="stock-list">
+          {visibleItems.map((resource) => (
+            <form
+              className="stock-card"
+              key={resource.id}
+              onSubmit={(e) => {
+                e.preventDefault();
+                const form = new FormData(e.currentTarget);
+                const kind = resource.type.toLowerCase();
+                const body =
+                  resource.type === "BLOOD"
+                    ? { availableUnits: Number(form.get("availableUnits")) }
+                    : resource.type === "OXYGEN"
+                      ? { availableQuantity: Number(form.get("availableQuantity")) }
+                      : {
+                          availableBeds: Number(form.get("availableBeds")),
+                          totalBeds: Number(form.get("totalBeds")),
+                        };
+                update.mutate({ kind, id: resource.id, body });
+              }}
+            >
+              <div className="stock-card-head">
+                <span className={`stock-icon ${resource.type.toLowerCase()}`}>
+                  {resource.type === "BLOOD" ? <Droplets size={16} /> : resource.type === "OXYGEN" ? <Wind size={16} /> : <BedDouble size={16} />}
+                </span>
+                <div>
+                  <b>{resourceLabel(resource)}</b>
+                  <small>{resourceMeta(resource)}</small>
+                </div>
+              </div>
+              <div className="stock-card-fields">
+                {resource.type === "BLOOD" && (
+                  <label>
+                    Available units
+                    <input name="availableUnits" type="number" min="0" defaultValue={resource.availableUnits} required />
+                  </label>
+                )}
+                {resource.type === "OXYGEN" && (
+                  <label>
+                    Available quantity
+                    <input
+                      name="availableQuantity"
+                      type="number"
+                      min="0"
+                      step="any"
+                      defaultValue={resource.availableQuantity}
+                      required
+                    />
+                  </label>
+                )}
+                {resource.type === "ICU" && (
+                  <>
+                    <label>
+                      Available beds
+                      <input name="availableBeds" type="number" min="0" defaultValue={resource.availableBeds} required />
+                    </label>
+                    <label>
+                      Total beds
+                      <input name="totalBeds" type="number" min="0" defaultValue={resource.totalBeds} required />
+                    </label>
+                  </>
+                )}
+              </div>
+              <button type="submit" disabled={update.isPending}>
+                {update.isPending ? "Saving…" : "Update"}
+              </button>
+            </form>
+          ))}
+        </div>
+      ) : (
+        <div className="state stock-empty">
+          {canBlood ? "No blood stock yet. Add a blood group below." : null}
+          {canOxygen ? "No oxygen stock yet. Add a supply below." : null}
+          {!canBlood && !canOxygen ? "No matching inventory for this organization type." : null}
+        </div>
+      )}
+
       {canBlood && (
         <form
-          className="form"
+          className="stock-add-form"
           onSubmit={(e) => {
             e.preventDefault();
             const form = new FormData(e.currentTarget);
@@ -100,18 +148,34 @@ export function Inventory({ provider, onChange }) {
           }}
         >
           <h3>Add blood units</h3>
-          <select name="bloodGroup" required>
-            {BLOOD_GROUPS.map((group) => (
-              <option key={group}>{group}</option>
-            ))}
-          </select>
-          <input name="availableUnits" type="number" min="0" required placeholder="Available units" />
-          <button type="submit">Add blood</button>
+          <div className="stock-add-grid">
+            <label>
+              Blood group
+              <select name="bloodGroup" required defaultValue="">
+                <option value="" disabled>
+                  Select group
+                </option>
+                {BLOOD_GROUPS.map((group) => (
+                  <option key={group} value={group}>
+                    {group}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Available units
+              <input name="availableUnits" type="number" min="0" required placeholder="0" />
+            </label>
+          </div>
+          <button type="submit" disabled={add.isPending}>
+            {add.isPending ? "Adding…" : "Add blood"}
+          </button>
         </form>
       )}
+
       {canOxygen && (
         <form
-          className="form"
+          className="stock-add-form"
           onSubmit={(e) => {
             e.preventDefault();
             const form = new FormData(e.currentTarget);
@@ -127,34 +191,28 @@ export function Inventory({ provider, onChange }) {
           }}
         >
           <h3>Add oxygen</h3>
-          <input name="supplyType" required placeholder="Supply type" />
-          <select name="unit" defaultValue="CYLINDER">
-            <option value="CYLINDER">CYLINDER</option>
-            <option value="LITER">LITER</option>
-          </select>
-          <input name="availableQuantity" type="number" min="0" step="any" required placeholder="Available quantity" />
-          <button type="submit">Add oxygen</button>
+          <div className="stock-add-grid">
+            <label>
+              Supply type
+              <input name="supplyType" required placeholder="e.g. Medical oxygen" />
+            </label>
+            <label>
+              Unit
+              <select name="unit" defaultValue="CYLINDER">
+                <option value="CYLINDER">Cylinder</option>
+                <option value="LITER">Liter</option>
+              </select>
+            </label>
+            <label>
+              Available quantity
+              <input name="availableQuantity" type="number" min="0" step="any" required placeholder="0" />
+            </label>
+          </div>
+          <button type="submit" disabled={add.isPending}>
+            {add.isPending ? "Adding…" : "Add oxygen"}
+          </button>
         </form>
       )}
-      {canIcu && (
-        <form
-          className="form"
-          onSubmit={(e) => {
-            e.preventDefault();
-            const form = new FormData(e.currentTarget);
-            add.mutate({
-              kind: "icu",
-              body: { availableBeds: Number(form.get("availableBeds")), totalBeds: Number(form.get("totalBeds")) },
-            });
-            e.currentTarget.reset();
-          }}
-        >
-          <h3>Add ICU beds</h3>
-          <input name="availableBeds" type="number" min="0" required placeholder="Available beds" />
-          <input name="totalBeds" type="number" min="0" required placeholder="Total beds" />
-          <button type="submit">Add ICU</button>
-        </form>
-      )}
-    </>
+    </div>
   );
 }

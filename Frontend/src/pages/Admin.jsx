@@ -39,7 +39,7 @@ export function Admin() {
         <div>
           <p className="eyebrow">ADMINISTRATION</p>
           <h1>Operations overview</h1>
-          <p>Only backend-authorized administrative actions are available.</p>
+          <p>Use this area to review accounts and manage hospital verification.</p>
         </div>
       </div>
       <section className="stats">

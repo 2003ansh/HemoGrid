@@ -8,7 +8,6 @@ import { RequestDetail } from "./pages/RequestDetail";
 import { HospitalsPage } from "./pages/Hospitals";
 import { HospitalDeskPage } from "./pages/HospitalDeskPage";
 import { Profile } from "./pages/Profile";
-import { Provider } from "./pages/Provider";
 import { Admin } from "./pages/Admin";
 import { NearbyMap } from "./pages/NearbyMap";
 
@@ -82,14 +81,7 @@ export default function App() {
           }
         />
         <Route path="/donor" element={<Navigate to="/profile" replace />} />
-        <Route
-          path="/provider"
-          element={
-            <Protected roles={["USER", "PROVIDER"]}>
-              <Provider />
-            </Protected>
-          }
-        />
+        <Route path="/provider" element={<Navigate to="/profile" replace />} />
         <Route
           path="/admin"
           element={

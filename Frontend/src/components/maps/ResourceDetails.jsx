@@ -34,12 +34,11 @@ export function ResourceDetails({ item, onClose }) {
           </button>
         </header>
         <h3>Blood group {item.bloodGroup}</h3>
-        <p>Distance {formatDistance(item.distanceMeters)}, reported by the server.</p>
-        <p>Verification: {String(item.verificationStatus || "Not returned").replaceAll("_", " ")}</p>
+        <p>About {formatDistance(item.distanceMeters)} away.</p>
+        <p>Verification: {String(item.verificationStatus || "Not yet verified").replaceAll("_", " ")}</p>
         <p>Availability: {item.available ? "Available" : "Not available"}</p>
         <p className="map-hint">
-          Exact donor location is withheld for privacy. Map pins for donors need a backend approximate
-          location field.
+          Donor addresses stay private. We only show that a compatible donor is available nearby.
         </p>
       </div>
     );

@@ -149,7 +149,7 @@ export function HospitalBrowser() {
 function DeskBlock({ title, description, collapsible, children }) {
   if (!collapsible) {
     return (
-      <section className="panel">
+      <section className="panel hospital-availability-editor">
         <h2>{title}</h2>
         <p>{description}</p>
         {children}
@@ -186,8 +186,8 @@ export function HospitalDesk({ collapsible = false }) {
   return (
     <DeskBlock
       collapsible={collapsible}
-      title="Hospital availability"
-      description="Update the ICU beds, general ward beds, and oxygen counts."
+      title="Live availability"
+      description="Share the beds and oxygen that are ready to support new patients."
     >
       <form
         key={facility?.updatedAt || "new"}

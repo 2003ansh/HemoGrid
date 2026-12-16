@@ -94,7 +94,7 @@ export function HomeMap() {
             <p>{message}</p>
           </div>
         </div>
-        {!mapAvailable && <p className="home-map-key-note">Map preview will appear when Google Maps is configured.</p>}
+        {!mapAvailable && <p className="home-map-key-note">Map preview is temporarily unavailable.</p>}
       </div>
     </section>
   );
